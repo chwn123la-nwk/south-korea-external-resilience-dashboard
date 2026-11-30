@@ -1,96 +1,91 @@
-"""South Korea external-resilience dashboard (six public no-key indicators)."""
+"""South Korea external resilience: five annual World Bank indicators."""
 from __future__ import annotations
 
-import csv
 import io
 
 import pandas as pd
 import streamlit as st
 
-from data_sources import SERIES, load_snapshot, retrieve_all, save_snapshot
+from data_sources import SERIES, load_snapshot, retrieve_all
 
 st.set_page_config(page_title="South Korea | External Resilience", page_icon="🇰🇷", layout="wide")
-st.markdown("""<style>
-.block-container {padding-top: 2rem; max-width: 1350px}
-[data-testid='stMetricValue'] {font-size: 1.65rem}
-</style>""", unsafe_allow_html=True)
+st.title("South Korea | External Resilience Dashboard")
+st.caption("International Finance · How resilient is South Korea to external shocks?")
 
-st.title("South Korea | External Resilience Monitor")
-st.caption("International Finance · Are Korea's external buffers holding up despite won weakness?")
+st.info("**Exchange-rate convention:** KRW per USD (Korean won per US dollar). A higher annual average means **won depreciation**; a lower value means appreciation. This is an **annual average**, not a daily spot exchange rate.")
 
 if "live_snapshot" not in st.session_state:
     st.session_state.live_snapshot = None
 
-left, right = st.columns([3, 1])
-with left:
-    st.markdown("**USD/KRW is KRW per USD:** a higher number means **won depreciation** (a weaker won); a lower number means appreciation. Exchange-rate observations are the Federal Reserve's New York noon buying rates, not Seoul market closing rates.")
-with right:
-    if st.button("🔄 Refresh Data", type="primary", use_container_width=True, help="Fetch new public-source data for this session. Does not update the GitHub repository; the scheduled workflow does that."):
-        try:
-            with st.spinner("Retrieving six official series..."):
-                fresh = retrieve_all()
-            st.session_state.live_snapshot = fresh
-            st.success("All six public sources were retrieved successfully for this session.")
-        except Exception as e:
-            st.error(f"Refresh failed. Keeping the previous valid dataset. Details: {e}")
+if st.button("🔄 Refresh Data", type="primary", help="Fetches data for this session; GitHub Actions saves the scheduled repository snapshot."):
+    try:
+        with st.spinner("Downloading five annual World Bank series..."):
+            st.session_state.live_snapshot = retrieve_all()
+        st.success("All five World Bank series retrieved and validated for this session.")
+    except Exception as exc:
+        st.error(f"Refresh failed; using the last valid data, if available. Error: {exc}")
 
 try:
-    saved = load_snapshot()
-except Exception as e:
-    saved = None
-    st.warning(f"Stored data could not be read: {e}")
-data = st.session_state.live_snapshot or saved
+    saved_data = load_snapshot()
+except Exception as exc:
+    saved_data = None
+    st.warning(str(exc))
 
-if data is None:
-    st.warning("No verified data snapshot exists yet. Click **Refresh Data** or run the GitHub Actions workflow after deployment. No example values are fabricated.")
-    st.info("This dashboard retrieves public CSV data from FRED and JSON data from the World Bank. No API credentials or registration are necessary.")
+snapshot = st.session_state.live_snapshot or saved_data
+if snapshot is None:
+    st.warning("No valid data snapshot yet. Run **Refresh official data** in GitHub Actions or press **Refresh Data** here. No example values are included.")
     st.stop()
 
-last = pd.to_datetime(data["last_successful_refresh_utc"], utc=True)
-st.markdown(f"**Last successful data refresh:** {last.strftime('%Y-%m-%d %H:%M:%S UTC')}  ·  **Mode:** {'Live in this session' if st.session_state.live_snapshot else 'Scheduled saved snapshot'}")
-st.caption("This is the successful retrieval time — **not** the latest observation date. Each series below has its own publication period.")
+refreshed = pd.to_datetime(snapshot["last_successful_refresh_utc"], utc=True)
+st.write(f"**Last successful data refresh:** {refreshed.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+st.caption("Refresh time records the successful API retrieval; each chart's latest observation year is shown separately.")
 
 with st.sidebar:
-    st.header("Display")
-    from_year = st.slider("Historical start year", min_value=2000, max_value=2022, value=2005)
-    st.caption("Annual indicators update more slowly than market series. Default view starts in 2005 to include the global financial crisis.")
-    st.markdown("**Sources**")
-    st.markdown("[Federal Reserve / FRED](https://fred.stlouisfed.org/)  \n[World Bank](https://data.worldbank.org/)  \n[OECD](https://www.oecd.org/)")
+    start_year = st.slider("Chart start year", min_value=2000, max_value=2020, value=2005)
+    st.caption("All five series are **annual** World Bank indicators. Latest available years can differ by series.")
 
-ORDER = ["fx", "yield10", "gdp", "cpi", "current_account", "reserves"]
-for group, members in [("Currency and financial markets", ["fx", "yield10"]), ("Domestic economic conditions", ["gdp", "cpi"]), ("External resilience buffers", ["current_account", "reserves"])]:
-    st.subheader(group)
-    cols = st.columns(2, gap="large")
-    for i, key in enumerate(members):
-        s = data["series"][key]
-        with cols[i]:
-            st.markdown(f"#### {s['title']}")
-            st.metric("Latest value", f"{s['latest_value']:,.2f} {s['units']}", help=f"Observation date: {s['latest_observation_date']}")
-            # Period labels are kept intact: annual series are years, monthly yield is month start.
-            df = pd.DataFrame(s["observations"])
-            df["date"] = pd.to_datetime(df["date"], errors="raise")
-            df = df[df["date"].dt.year >= from_year]
-            df = df.set_index("date")
-            st.line_chart(df["value"], height=225, x_label="Observation period", y_label=s["units"], use_container_width=True)
-            st.caption(f"**Frequency:** {s['frequency']} · **Latest observation:** {s['latest_observation_date']}  \n**Source:** {s['source']} (`{s['code']}`) · [Original series]({s['url']})")
-            with st.expander("Definition and transformations"):
-                st.write(s["detail"])
-                st.write("Dates and figures are returned by the source. No forward filling, interpolation or invented current-period values are used.")
+SECTIONS = [
+    ("External conditions", ["fx", "current_account"]),
+    ("Domestic fundamentals", ["gdp", "cpi"]),
+    ("External buffers", ["reserves"]),
+]
+
+for section, keys in SECTIONS:
+    st.subheader(section)
+    columns = st.columns(2 if len(keys) > 1 else 1)
+    for column, key in zip(columns, keys):
+        item = snapshot["series"][key]
+        with column:
+            st.markdown(f"#### {item['title']}")
+            st.metric("Latest value", f"{item['latest_value']:,.2f} {item['units']}")
+            frame = pd.DataFrame(item["observations"])
+            frame["year"] = frame["date"].astype(int)
+            frame = frame[frame["year"] >= start_year].set_index("year")
+            st.line_chart(frame["value"], height=240, x_label="Observation year", y_label=item["units"])
+            st.caption(f"**Units:** {item['units']} · **Frequency:** {item['frequency']} · **Latest observation:** {item['latest_observation_date']}  \n**Source:** {item['source']} (`{item['code']}`) · [Original indicator]({item['url']})")
+            with st.expander("Definition / transformation"):
+                st.write(item["detail"])
+                st.write("Years without a published value are omitted; values are not forward-filled or interpolated.")
 
 st.divider()
-st.subheader("Verify one observation per indicator")
-st.write("Compare each dashboard value with the **same period** on its linked official source page. A value retrieved twice from this app is not an independent verification. Record the source value, comparison result and evidence before submitting.")
-verification_rows = []
-for key in ORDER:
-    s = data["series"][key]
-    verification_rows.append({"Indicator": s["title"], "Code": s["code"], "Observation date": s["latest_observation_date"], "Dashboard value": s["latest_value"], "Units": s["units"], "Original source value": "", "Match?": "", "Checked on": "", "Official URL": s["url"]})
-verify_df = pd.DataFrame(verification_rows)
-st.dataframe(verify_df, use_container_width=True, hide_index=True, column_config={"Official URL": st.column_config.LinkColumn("Official URL")})
-buffer = io.StringIO()
-verify_df.to_csv(buffer, index=False)
-st.download_button("Download verification worksheet (CSV)", data=buffer.getvalue().encode("utf-8-sig"), file_name="south_korea_verification.csv", mime="text/csv")
+st.subheader("Independent verification worksheet")
+st.write("For each indicator, compare the dashboard's value with the **same observation year** on the linked official World Bank indicator page. Complete the blank fields yourself; the dashboard does not count its own downloaded values as independent checks.")
+rows = []
+for key in SERIES:
+    item = snapshot["series"][key]
+    rows.append({
+        "Indicator": item["title"], "Code": item["code"],
+        "Observation year": item["latest_observation_date"], "Dashboard value": item["latest_value"],
+        "Units": item["units"], "Original source value": "", "Match?": "",
+        "Checked on": "", "Source URL": item["url"], "Notes": "",
+    })
+worksheet = pd.DataFrame(rows)
+st.dataframe(worksheet, hide_index=True, use_container_width=True, column_config={"Source URL": st.column_config.LinkColumn("Source URL")})
+output = io.StringIO()
+worksheet.to_csv(output, index=False)
+st.download_button("Download verification worksheet (CSV)", output.getvalue().encode("utf-8-sig"), "south_korea_verification.csv", "text/csv")
 
-with st.expander("How to demonstrate an automatic refresh"):
-    st.markdown("1. In GitHub, open **Actions → Refresh official data** and run the workflow manually or view its daily run.  \n2. Capture a successful job log containing `result: SUCCESS` and the retrieval timestamp.  \n3. Compare that time to **Last successful data refresh** above.  \n4. Independently verify one observation per series using the worksheet.")
+with st.expander("How to prove the scheduled refresh works"):
+    st.write("Open GitHub → Actions → Refresh official data. Capture a **successful** run showing the `result: SUCCESS` message and UTC timestamp. Check that `data/snapshot.json` was committed and that the dashboard displays the same successful-refresh timestamp.")
 
-st.caption("Interpretation caution: market indicators are daily/monthly, while GDP, CPI, current account and reserves are annual. Currency depreciation alone does not establish external vulnerability. Reserve coverage and short-term foreign-currency debt are not measured here.")
+st.caption("Limitations: Annual data cannot establish daily exchange-rate pressure or identify the cause of shocks. Reserves include gold and do not directly measure short-term foreign-currency liabilities. The dashboard describes resilience indicators; it does not prove causation.")
