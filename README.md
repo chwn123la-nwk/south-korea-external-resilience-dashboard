@@ -1,100 +1,69 @@
-# South Korea External Resilience Dashboard
-
-**International Finance · Streamlit · GitHub Actions · No API keys**
-
-**Question:** *Is South Korea becoming more resilient to external shocks, or does recent won weakness signal increasing external vulnerability?*
-
-The dashboard has **six** indicators, matching the assignment requirement of 4–6 series. It compares high-frequency market conditions with slower-moving macroeconomic and external buffers. **A weaker won alone is not evidence of a crisis.** Interpretation depends on output growth, inflation, external financing and reserves. The dashboard is descriptive, not a causal test or credit-risk score.
-
-## Selected indicators and exact public data feeds
-
-| Indicator | Why chosen | Original source, code | Frequency / units | Public no-key machine-readable URL |
-|---|---|---|---|---|
-| USD/KRW exchange rate | Direct measure of recent won pressure | Federal Reserve H.10, hosted by FRED: `DEXKOUS` | Daily trading-day observations; **KRW per USD** | `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS` |
-| Korea 10-year government bond yield | Market financing conditions | OECD, hosted by FRED: `IRLTLT01KRM156N` | Monthly; percent per year | `https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRLTLT01KRM156N` |
-| Real GDP growth | Economy's ability to absorb shocks | World Bank WDI: `NY.GDP.MKTP.KD.ZG` | Annual; percent growth | `https://api.worldbank.org/v2/country/KOR/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000` |
-| CPI inflation | Domestic inflation pressures | World Bank WDI: `FP.CPI.TOTL.ZG` | Annual; percent inflation | `https://api.worldbank.org/v2/country/KOR/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000` |
-| Current account | Foreign financing surplus/deficit | World Bank WDI / IMF balance-of-payments data: `BN.CAB.XOKA.GD.ZS` | Annual; percent of GDP | `https://api.worldbank.org/v2/country/KOR/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000` |
-| Total reserves incl. gold | External liquidity buffer (imperfect proxy) | World Bank WDI / IMF: `FI.RES.TOTL.CD` | Annual; current USD, shown as **USD billions** | `https://api.worldbank.org/v2/country/KOR/indicator/FI.RES.TOTL.CD?format=json&per_page=1000` |
-
-These are **official or major international organization sources**; FRED is the Federal Reserve Bank of St. Louis. The original Korean 10-year yield is republished from OECD. No access token, API key, account creation or manual registration is required for the selected CSV and World Bank Indicators API routes. **This project does not call FRED's key-required `/fred/series/observations` API.**
-
-Original series pages for manual verification:
-
-- https://fred.stlouisfed.org/series/DEXKOUS
-- https://fred.stlouisfed.org/series/IRLTLT01KRM156N
-- https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=KR
-- https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=KR
-- https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS?locations=KR
-- https://data.worldbank.org/indicator/FI.RES.TOTL.CD?locations=KR
-
-**Data frequency / currency convention:** A higher **KRW per USD** exchange rate means depreciation (won weakness), a lower number means appreciation. H.10 is a New York noon buying rate, not necessarily the Seoul close. A rising Korean government-bond yield may mean tighter financing conditions but is not, by itself, a sign of capital flight.
-
-**Transformations:** The World Bank GDP and CPI series already report annual percentage changes (no homemade recomputation). Current account is published as a percent of GDP. Total reserves include gold and are divided by 1,000,000,000 to show USD **billions**; they are **not** the narrowly defined foreign-exchange-reserves-only series. FRED series are shown as published. No values are interpolated or filled forward. Chart date labels match source observations, and latest observation dates come directly from retrieved records.
-
-**Historical window:** Download from 2000 onward and display 2005 onward by default. Adjustable start year in the sidebar. This allows comparison with 2008–09 and the pandemic. World Bank annual data can lag financial-market data by a year or more and may be revised. **Do not interpret a daily currency move using an annual current account value as if they were simultaneous.**
-
-## Project structure
-
-```text
-app.py                         Streamlit UI, charts, refresh button, verification worksheet
- data_sources.py                Public downloads, checks, and durable snapshot CLI
-requirements.txt                Dependencies
-README.md                       This guide
-.github/workflows/refresh.yml   Scheduled daily refresh
-.gitignore
- data/.gitkeep                  Data directory placeholder
+South Korea External Resilience Dashboard
+International Finance assignment · Streamlit · World Bank only · No API keys
+Research question: How resilient is South Korea to external shocks?
+This is a descriptive dashboard using five annual World Bank World Development Indicators (WDI). It is intentionally simple: one public API, one Python retrieval script, a Streamlit app and a daily GitHub Actions refresh. No Federal Reserve or FRED connections exist in this version.
+Indicators
+Indicator	World Bank indicator code	Frequency	Units shown	Why it matters
+Official exchange rate	`PA.NUS.FCRF`	Annual	KRW per USD	Tracks longer-term won depreciation/appreciation
+Real GDP growth	`NY.GDP.MKTP.KD.ZG`	Annual	% per year	Output resilience in adverse conditions
+CPI inflation	`FP.CPI.TOTL.ZG`	Annual	% per year	Domestic price stability
+Current account balance	`BN.CAB.XOKA.GD.ZS`	Annual	% of GDP	External surpluses/deficits
+Total reserves including gold	`FI.RES.TOTL.CD`	Annual	USD billions	Stock of international reserve assets
+All data: World Bank, World Development Indicators. Each chart links directly to its official country indicator page and displays its units, annual frequency, source, latest observation year and latest value. Latest observation years are read from the API on refresh, not hardcoded.
+Exact public API
+All five use this URL template (insert a code from the table above):
 ```
-
-After a successful refresh, two **real-data** files are written under `data/`:
-
-- `snapshot.json`: six series, latest observations and **last successful retrieval in UTC**
-- `verification.csv`: automatically generated, **blank** independently checked source fields. It is overwritten on each scheduled update; keep your completed verification evidence separately.
-
-No sample market values or fake successful refresh logs are bundled.
-
-## Run locally
-
-Python 3.11 recommended:
-
+https://api.worldbank.org/v2/country/KOR/indicator/{CODE}?format=json&per_page=1000&date=2000:2026
+```
+The app generates the upper year bound from the year of the actual request. There is no API key, login, account or manual registration. The API returns an array containing pagination metadata followed by observation records. The script checks the indicator ID and South Korea (`KOR`), discards observations with null values, orders years oldest-to-newest and rejects an incomplete or invalid response.
+Official comparison pages:
+Official exchange rate (`PA.NUS.FCRF`)
+Real GDP growth (`NY.GDP.MKTP.KD.ZG`)
+CPI inflation (`FP.CPI.TOTL.ZG`)
+Current account (`BN.CAB.XOKA.GD.ZS`)
+Total reserves including gold (`FI.RES.TOTL.CD`)
+Definitions and transformations
+Exchange rate: World Bank official exchange rate (LCU per US$, period average). South Korea's local currency is KRW, so the quotation is KRW per USD: a rising series means the won depreciates, a falling series means it appreciates. This is an annual period average, not a daily spot rate; it cannot measure immediate currency stress.
+Real GDP growth: the World Bank's published annual percentage growth. No further growth calculation.
+CPI inflation: the World Bank's published annual consumer-price inflation percentage. No further inflation calculation.
+Current account: the World Bank's published current account balance divided by GDP, in percent. Positive indicates a surplus.
+Reserves: the World Bank's total reserves including gold series is provided in current US dollars. The dashboard divides each value by `1,000,000,000` to show USD billions; it is not foreign-exchange-only reserves.
+The download covers available observations from 2000 onward; the default chart view starts at 2005 to give context across crises. Missing annual observations are omitted, never fabricated, forward-filled or interpolated. World Bank data may be revised and series can have different latest years.
+Project structure
+```text
+app.py                         Streamlit UI, charts, refresh button and verification worksheet
+data_sources.py                World Bank retrieval, validation and snapshot saving
+requirements.txt               Dependencies (Streamlit, pandas, requests)
+README.md                      These instructions
+.github/workflows/refresh.yml  Daily scheduled data refresh
+```
+The existing `.gitignore` and empty `data/` folder can remain. On the first successful refresh, the script creates `data/snapshot.json` and `data/verification.csv`. Do not carry an old six-indicator snapshot into the final submission; the app rejects it until a fresh five-indicator snapshot exists. An old `tests/` directory from the six-series/FRED project is obsolete and can be deleted; the new project does not require it.
+Run locally
+With Python 3.11 or later:
 ```bash
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python data_sources.py --save
 streamlit run app.py
 ```
-
-`python data_sources.py --save` downloads from all six services. If **any** download or validation fails, the CLI exits unsuccessfully rather than claiming a successful refresh. You can also start the dashboard without a snapshot: it will show a message and allow you to try **Refresh Data** interactively.
-
-**Last successful data refresh** = time at which all six series were downloaded and validated, in UTC. **Latest observation date** = date/year for an individual series. They are deliberately different. The manual button retrieves data **for the current Streamlit session**; GitHub Actions writes the persistent copy.
-
-## GitHub + Streamlit deployment
-
-1. Create a GitHub repository, and push **all the files**, including `.github/workflows/refresh.yml`.
-2. Under **Settings → Actions → General → Workflow permissions**, allow the workflow `GITHUB_TOKEN` to write repository contents. The workflow also explicitly requests `contents: write`.
-3. In **Actions**, choose **Refresh official data → Run workflow**. Check for `result: SUCCESS` and six latest-observation dates in the logs; confirm `data/snapshot.json` is committed. Only successful runs can update the snapshot.
-4. Open https://share.streamlit.io/, connect the GitHub repository, use `app.py` as the entry point, and deploy. No secrets are needed.
-5. The GitHub schedule runs at **12:17 UTC daily**. GitHub scheduled jobs can be delayed or paused after repository inactivity. The manual *Run workflow* control remains an alternative. The app reads the last committed snapshot on startup; Streamlit's deployment rebuild/pull timing is managed by its hosting environment.
-6. The **Refresh Data** button in the app makes a live request in your session, but **does not commit changes to GitHub**. The next scheduled GitHub run persists updates for all visitors.
-
-If an API is unavailable temporarily, the workflow fails and keeps the previous successful GitHub snapshot. A failed in-app refresh displays an error and retains the last valid loaded data. This is preferable to fabricating data or resetting the success time.
-
-## Assignment verification: one observation per series
-
-1. Click **Download verification worksheet (CSV)** in the app (or open `data/verification.csv` after a scheduled run).
-2. For **each of the six** rows, open the official series URL. Locate exactly the same observation date/period as in the dashboard.
-3. Independently record the original provider-displayed value in **Original source value**, the date you checked and whether it matches the full-precision dashboard value after any *documented* unit conversion. FRED values can be compared with the FRED original page or CSV. For World Bank values, use the original country indicator page/API or downloaded official data. For reserves, note that the dashboard divides original USD by **1 billion**.
-4. Attach or save the screenshot/official CSV excerpt. **A prefilled dashboard value is not independent verification**; no rows are marked checked automatically.
-5. Take a screenshot of a successful **Actions → Refresh official data** job, including the `result: SUCCESS` log, and compare its UTC timestamp with the dashboard refresh header. The snapshot time proves completed retrieval, not independent accuracy.
-
-**Submission package:** URL/screenshot of working dashboard, repository code, README setup + refresh instructions, completed six-row verification evidence, successful GitHub Actions log/screenshot and **memo ≤500 words**. The memo should (a) answer the research question, (b) state limitations, (c) describe the AI coding-agent workflow. The assignment specifically requires **4–6 relevant series**, not eight.
-
-## Limitations
-
-- Four World Bank series are annual, so these cannot diagnose a sudden shock in real time. The exchange rate is daily and 10-year yield is monthly, with different observation lags.
-- Total international reserves *including gold* are not identical to the narrower foreign-exchange-only stock; neither ratio-to-imports nor short-term external debt is shown.
-- Association is not causation. A won depreciation may reflect worldwide USD strength or interest-rate differentials rather than deteriorating Korean solvency.
-- World Bank series can be revised and FRED/OECD publication periods can lag. The dashboard always displays the latest actual observations delivered by the live feeds.
-- Internet access is required for refresh. This project was compiled and tested offline, but **the build environment could not complete a live six-series download**; before submission run the GitHub workflow and verify real output. Never claim a successful refresh before its log exists.
+Or start `streamlit run app.py` without a snapshot and click Refresh Data inside the app. This manual refresh affects the current Streamlit session only; it does not write to GitHub.
+GitHub Actions: automatic refresh
+Commit the updated files, preserving `.github/workflows/refresh.yml` under the same path.
+In GitHub Settings → Actions → General → Workflow permissions, allow Read and write permissions if the workflow cannot push its snapshot. The workflow explicitly requests `contents: write`.
+Under Actions → Refresh official data, click Run workflow.
+The daily schedule runs at 12:17 UTC. It runs more frequently than the annual data change, but ensures the app will pick up new publications. GitHub may delay scheduled jobs or disable them after extended inactivity.
+When all five requests pass validation, the script prints `result: SUCCESS`, an actual `last_successful_refresh_utc` and the latest available observation year for each series. GitHub commits `data/snapshot.json` and `data/verification.csv` only after success. If an API request fails, the run fails and the previous snapshot remains in place.
+Last successful data refresh = the actual UTC time when all five API downloads and validations completed. Latest observation year = the year reported by the World Bank for that individual series. They are different, and the app displays them separately.
+No sample data, artificial timestamps, fake API successes or credentials are bundled.
+Deploy on Streamlit Community Cloud
+Push the files to GitHub and ideally get one successful Actions refresh first.
+Visit Streamlit Community Cloud and select your GitHub repository.
+Choose `app.py` as the main file and deploy. No secrets are necessary.
+Check all five charts and their latest observation years. If there is no snapshot, use the Refresh Data button, then separately run GitHub Actions to save a persistent snapshot.
+Verification required for the assignment
+In the dashboard, download verification worksheet (CSV), or use the file generated as `data/verification.csv` by the scheduled refresh.
+For each of the five indicators, open the provided original World Bank series page, select the same observation year and record its published source value independently in Original source value.
+Compare against the Dashboard value; for reserves divide the published original USD amount by 1 billion before comparing. Enter `Match?`, your check date and any notes or screenshots. The worksheet intentionally leaves these fields blank.
+In GitHub Actions, capture a screenshot of a genuinely successful Refresh official data run that shows `result: SUCCESS`. The UTC timestamp should correspond to the dashboard's refresh time after deployment updates.
+Submit your dashboard URL or screenshot, source code and README, completed verification evidence, the successful workflow log/screenshot and a memo of no more than 500 words answering the question, discussing limitations and explaining your AI coding workflow.
+Limitations
+All five indicators are annual. They are appropriate for medium-term economic resilience, but cannot explain abrupt daily changes in USD/KRW or verify real-time external-funding stress. The reserves measure includes gold and is not adjusted for imports or short-term external debt. Exchange rates and reserve holdings can change for reasons unrelated to vulnerability. This dashboard is descriptive, not a causal estimate or a real-time crisis-warning system.
