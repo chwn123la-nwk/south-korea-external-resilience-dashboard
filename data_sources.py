@@ -11,16 +11,20 @@ import io
 import json
 import math
 import os
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SNAPSHOT = DATA_DIR / "snapshot.json"
 VERIFY = DATA_DIR / "verification.csv"
 START_YEAR = 2000
-TIMEOUT = 35
+TIMEOUT = (10, 60)  # (connection timeout, response-read timeout) in seconds
+LOG = logging.getLogger("data_sources")
 
 SERIES = {
     "fx": dict(title="USD/KRW exchange rate", source="Federal Reserve H.10 via FRED", code="DEXKOUS", frequency="Daily (business days)", units="KRW per USD", kind="fred", group="Market pressure", detail="Higher KRW per USD means a weaker won; New York noon buying rate.", url="https://fred.stlouisfed.org/series/DEXKOUS"),
@@ -102,9 +106,29 @@ def validate_rows(key: str, rows: list[dict]):
 
 def retrieve_all():
     session = requests.Session()
+    # Automatically retry transient connection errors, read timeouts and server errors.
+    # No retries for most client errors (e.g., 404), which need investigation.
+    retry_policy = Retry(
+        total=3,
+        connect=3,
+        read=3,
+        status=3,
+        backoff_factor=2,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry_policy)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
     dataset = {}
     for key, spec in SERIES.items():
-        rows = download_fred(session, spec["code"]) if spec["kind"] == "fred" else download_worldbank(session, spec["code"])
+        LOG.info("Fetching %s (%s) from %s", spec["title"], spec["code"], spec["source"])
+        try:
+            rows = download_fred(session, spec["code"]) if spec["kind"] == "fred" else download_worldbank(session, spec["code"])
+        except requests.RequestException as exc:
+            LOG.error("Could not retrieve %s (%s): %s", spec["title"], spec["code"], exc)
+            raise RuntimeError(f"Data retrieval failed for {spec['title']} ({spec['code']})") from exc
         # World Bank response is newest-first; both feeds are normalized oldest-first.
         rows = sorted(rows, key=lambda r: r["date"])
         if key == "reserves":
@@ -112,6 +136,7 @@ def retrieve_all():
                 row["value"] /= 1_000_000_000
         validate_rows(key, rows)
         dataset[key] = {**spec, "observations": rows, "latest_observation_date": rows[-1]["date"], "latest_value": rows[-1]["value"]}
+        LOG.info("Retrieved %s: %d observations; latest date %s", spec["code"], len(rows), rows[-1]["date"])
     return {"last_successful_refresh_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "series": dataset}
 
 
@@ -145,6 +170,7 @@ def load_snapshot():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     parser = argparse.ArgumentParser()
     parser.add_argument("--save", action="store_true", help="Fetch all official series and write validated local snapshot")
     args = parser.parse_args()
