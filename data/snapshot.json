@@ -1,0 +1,590 @@
+{
+  "last_successful_refresh_utc": "2026-11-30T04:04:06+00:00",
+  "series": {
+    "fx": {
+      "title": "Official exchange rate",
+      "code": "PA.NUS.FCRF",
+      "units": "KRW per USD",
+      "frequency": "Annual",
+      "detail": "Annual period-average official exchange rate, expressed in Korean won per US dollar (LCU per US$). An increase means won depreciation; a decrease means won appreciation. It is NOT a daily spot rate.",
+      "source": "World Bank, World Development Indicators",
+      "url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=KR",
+      "observations": [
+        {
+          "date": "2000",
+          "value": 1130.3625
+        },
+        {
+          "date": "2001",
+          "value": 1290.79
+        },
+        {
+          "date": "2002",
+          "value": 1251.6025
+        },
+        {
+          "date": "2003",
+          "value": 1191.64583333333
+        },
+        {
+          "date": "2004",
+          "value": 1146.24916666666
+        },
+        {
+          "date": "2005",
+          "value": 1024.32833333333
+        },
+        {
+          "date": "2006",
+          "value": 955.340833333333
+        },
+        {
+          "date": "2007",
+          "value": 929.375833333333
+        },
+        {
+          "date": "2008",
+          "value": 1100.12583333333
+        },
+        {
+          "date": "2009",
+          "value": 1277.24583333333
+        },
+        {
+          "date": "2010",
+          "value": 1156.46
+        },
+        {
+          "date": "2011",
+          "value": 1108.23333333333
+        },
+        {
+          "date": "2012",
+          "value": 1126.80666666666
+        },
+        {
+          "date": "2013",
+          "value": 1094.9825
+        },
+        {
+          "date": "2014",
+          "value": 1052.84
+        },
+        {
+          "date": "2015",
+          "value": 1130.9525
+        },
+        {
+          "date": "2016",
+          "value": 1160.7675
+        },
+        {
+          "date": "2017",
+          "value": 1131.00083333333
+        },
+        {
+          "date": "2018",
+          "value": 1100.16333333333
+        },
+        {
+          "date": "2019",
+          "value": 1165.3575
+        },
+        {
+          "date": "2020",
+          "value": 1180.26583333333
+        },
+        {
+          "date": "2021",
+          "value": 1143.95166666666
+        },
+        {
+          "date": "2022",
+          "value": 1291.44666666666
+        },
+        {
+          "date": "2023",
+          "value": 1305.6625
+        },
+        {
+          "date": "2024",
+          "value": 1363.375
+        },
+        {
+          "date": "2025",
+          "value": 1422.44083333333
+        }
+      ],
+      "latest_observation_date": "2025",
+      "latest_value": 1422.44083333333
+    },
+    "gdp": {
+      "title": "Real GDP growth",
+      "code": "NY.GDP.MKTP.KD.ZG",
+      "units": "% per year",
+      "frequency": "Annual",
+      "detail": "Real GDP annual percentage growth, as published by the World Bank; no additional growth-rate calculation.",
+      "source": "World Bank, World Development Indicators",
+      "url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=KR",
+      "observations": [
+        {
+          "date": "2000",
+          "value": 9.2018583880479
+        },
+        {
+          "date": "2001",
+          "value": 4.72593560322356
+        },
+        {
+          "date": "2002",
+          "value": 7.74399895319569
+        },
+        {
+          "date": "2003",
+          "value": 3.07472661826947
+        },
+        {
+          "date": "2004",
+          "value": 5.1836368597334
+        },
+        {
+          "date": "2005",
+          "value": 4.35823667337156
+        },
+        {
+          "date": "2006",
+          "value": 5.24500550580342
+        },
+        {
+          "date": "2007",
+          "value": 5.8419633918717
+        },
+        {
+          "date": "2008",
+          "value": 3.00440451679569
+        },
+        {
+          "date": "2009",
+          "value": 0.81986175641795
+        },
+        {
+          "date": "2010",
+          "value": 6.98166138853071
+        },
+        {
+          "date": "2011",
+          "value": 3.6880320602952
+        },
+        {
+          "date": "2012",
+          "value": 2.54766550568242
+        },
+        {
+          "date": "2013",
+          "value": 3.2913959543442
+        },
+        {
+          "date": "2014",
+          "value": 3.21468019683108
+        },
+        {
+          "date": "2015",
+          "value": 2.92029267301234
+        },
+        {
+          "date": "2016",
+          "value": 3.17152748983935
+        },
+        {
+          "date": "2017",
+          "value": 3.433191763972
+        },
+        {
+          "date": "2018",
+          "value": 3.17611568177327
+        },
+        {
+          "date": "2019",
+          "value": 2.31380210595475
+        },
+        {
+          "date": "2020",
+          "value": -0.700242317542106
+        },
+        {
+          "date": "2021",
+          "value": 4.61296795454287
+        },
+        {
+          "date": "2022",
+          "value": 2.72756456708991
+        },
+        {
+          "date": "2023",
+          "value": 1.58301467403629
+        },
+        {
+          "date": "2024",
+          "value": 2.00361101838986
+        },
+        {
+          "date": "2025",
+          "value": 1.00701840291242
+        }
+      ],
+      "latest_observation_date": "2025",
+      "latest_value": 1.00701840291242
+    },
+    "cpi": {
+      "title": "CPI inflation",
+      "code": "FP.CPI.TOTL.ZG",
+      "units": "% per year",
+      "frequency": "Annual",
+      "detail": "Consumer price inflation, annual percentage change, as published by the World Bank; no additional inflation calculation.",
+      "source": "World Bank, World Development Indicators",
+      "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=KR",
+      "observations": [
+        {
+          "date": "2000",
+          "value": 2.25916580080157
+        },
+        {
+          "date": "2001",
+          "value": 4.06657587897792
+        },
+        {
+          "date": "2002",
+          "value": 2.76226210296599
+        },
+        {
+          "date": "2003",
+          "value": 3.51487451459939
+        },
+        {
+          "date": "2004",
+          "value": 3.59066298882577
+        },
+        {
+          "date": "2005",
+          "value": 2.75379162735039
+        },
+        {
+          "date": "2006",
+          "value": 2.2423402851892
+        },
+        {
+          "date": "2007",
+          "value": 2.53457382137932
+        },
+        {
+          "date": "2008",
+          "value": 4.67389655533408
+        },
+        {
+          "date": "2009",
+          "value": 2.75649654493929
+        },
+        {
+          "date": "2010",
+          "value": 2.93928652655685
+        },
+        {
+          "date": "2011",
+          "value": 4.0259650043609
+        },
+        {
+          "date": "2012",
+          "value": 2.18707104433313
+        },
+        {
+          "date": "2013",
+          "value": 1.30134754547412
+        },
+        {
+          "date": "2014",
+          "value": 1.27477446401321
+        },
+        {
+          "date": "2015",
+          "value": 0.706331772455749
+        },
+        {
+          "date": "2016",
+          "value": 0.971685739912167
+        },
+        {
+          "date": "2017",
+          "value": 1.94433230786366
+        },
+        {
+          "date": "2018",
+          "value": 1.47583935002645
+        },
+        {
+          "date": "2019",
+          "value": 0.383000303608135
+        },
+        {
+          "date": "2020",
+          "value": 0.537288023411737
+        },
+        {
+          "date": "2021",
+          "value": 2.49833333333339
+        },
+        {
+          "date": "2022",
+          "value": 5.08951365062841
+        },
+        {
+          "date": "2023",
+          "value": 3.5974562502901
+        },
+        {
+          "date": "2024",
+          "value": 2.32174328643542
+        },
+        {
+          "date": "2025",
+          "value": 2.12309421458659
+        }
+      ],
+      "latest_observation_date": "2025",
+      "latest_value": 2.12309421458659
+    },
+    "current_account": {
+      "title": "Current account balance",
+      "code": "BN.CAB.XOKA.GD.ZS",
+      "units": "% of GDP",
+      "frequency": "Annual",
+      "detail": "Current account balance as a share of GDP. Positive values indicate a surplus and negative values a deficit.",
+      "source": "World Bank, World Development Indicators",
+      "url": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS?locations=KR",
+      "observations": [
+        {
+          "date": "2000",
+          "value": 1.7039361599544
+        },
+        {
+          "date": "2001",
+          "value": 0.381489475071825
+        },
+        {
+          "date": "2002",
+          "value": 0.625539996245813
+        },
+        {
+          "date": "2003",
+          "value": 1.55223664563709
+        },
+        {
+          "date": "2004",
+          "value": 3.55783305096389
+        },
+        {
+          "date": "2005",
+          "value": 1.25636444462509
+        },
+        {
+          "date": "2006",
+          "value": 0.191275272898578
+        },
+        {
+          "date": "2007",
+          "value": 0.857760495298849
+        },
+        {
+          "date": "2008",
+          "value": 0.160592800145373
+        },
+        {
+          "date": "2009",
+          "value": 3.36575830090763
+        },
+        {
+          "date": "2010",
+          "value": 2.34320897623578
+        },
+        {
+          "date": "2011",
+          "value": 1.27290610804572
+        },
+        {
+          "date": "2012",
+          "value": 3.65378622367594
+        },
+        {
+          "date": "2013",
+          "value": 5.38513504027402
+        },
+        {
+          "date": "2014",
+          "value": 5.33522703805369
+        },
+        {
+          "date": "2015",
+          "value": 6.82937629347486
+        },
+        {
+          "date": "2016",
+          "value": 6.20103649558332
+        },
+        {
+          "date": "2017",
+          "value": 4.39896168114518
+        },
+        {
+          "date": "2018",
+          "value": 4.24648147146115
+        },
+        {
+          "date": "2019",
+          "value": 3.40802631398853
+        },
+        {
+          "date": "2020",
+          "value": 4.38648608581777
+        },
+        {
+          "date": "2021",
+          "value": 4.31851487245382
+        },
+        {
+          "date": "2022",
+          "value": 1.29147917850335
+        },
+        {
+          "date": "2023",
+          "value": 1.76334472698699
+        },
+        {
+          "date": "2024",
+          "value": 5.33081628105267
+        },
+        {
+          "date": "2025",
+          "value": 6.57207036660681
+        }
+      ],
+      "latest_observation_date": "2025",
+      "latest_value": 6.57207036660681
+    },
+    "reserves": {
+      "title": "Total reserves including gold",
+      "code": "FI.RES.TOTL.CD",
+      "units": "USD billions",
+      "frequency": "Annual",
+      "detail": "Total reserves INCLUDING gold, originally published in current US dollars. Divide by 1,000,000,000 to display USD billions; this is not the foreign-exchange-only reserve series.",
+      "source": "World Bank, World Development Indicators",
+      "url": "https://data.worldbank.org/indicator/FI.RES.TOTL.CD?locations=KR",
+      "observations": [
+        {
+          "date": "2000",
+          "value": 96.2509657931311
+        },
+        {
+          "date": "2001",
+          "value": 102.87539995415601
+        },
+        {
+          "date": "2002",
+          "value": 121.49759625772501
+        },
+        {
+          "date": "2003",
+          "value": 155.471714191457
+        },
+        {
+          "date": "2004",
+          "value": 199.195487365143
+        },
+        {
+          "date": "2005",
+          "value": 210.552008738697
+        },
+        {
+          "date": "2006",
+          "value": 239.148089520924
+        },
+        {
+          "date": "2007",
+          "value": 262.532669802854
+        },
+        {
+          "date": "2008",
+          "value": 201.54491343876998
+        },
+        {
+          "date": "2009",
+          "value": 270.437145807697
+        },
+        {
+          "date": "2010",
+          "value": 292.14349446655604
+        },
+        {
+          "date": "2011",
+          "value": 306.93452687641997
+        },
+        {
+          "date": "2012",
+          "value": 327.724415843318
+        },
+        {
+          "date": "2013",
+          "value": 345.69409807517104
+        },
+        {
+          "date": "2014",
+          "value": 362.834692845466
+        },
+        {
+          "date": "2015",
+          "value": 366.707257929028
+        },
+        {
+          "date": "2016",
+          "value": 370.15420433262597
+        },
+        {
+          "date": "2017",
+          "value": 388.804901513924
+        },
+        {
+          "date": "2018",
+          "value": 403.082233385986
+        },
+        {
+          "date": "2019",
+          "value": 408.819161841748
+        },
+        {
+          "date": "2020",
+          "value": 443.462937570175
+        },
+        {
+          "date": "2021",
+          "value": 463.281305723059
+        },
+        {
+          "date": "2022",
+          "value": 423.365991593016
+        },
+        {
+          "date": "2023",
+          "value": 420.930029064024
+        },
+        {
+          "date": "2024",
+          "value": 418.218648901668
+        },
+        {
+          "date": "2025",
+          "value": 436.572785443925
+        }
+      ],
+      "latest_observation_date": "2025",
+      "latest_value": 436.572785443925
+    }
+  }
+}

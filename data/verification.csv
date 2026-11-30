@@ -1,0 +1,6 @@
+Indicator,Code,Observation year,Dashboard value,Units,Original source value,Match?,Checked on,Source URL,Notes
+Official exchange rate,PA.NUS.FCRF,2025,1422.44083333333,KRW per USD,,,,https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=KR,
+Real GDP growth,NY.GDP.MKTP.KD.ZG,2025,1.00701840291242,% per year,,,,https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=KR,
+CPI inflation,FP.CPI.TOTL.ZG,2025,2.12309421458659,% per year,,,,https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=KR,
+Current account balance,BN.CAB.XOKA.GD.ZS,2025,6.57207036660681,% of GDP,,,,https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS?locations=KR,
+Total reserves including gold,FI.RES.TOTL.CD,2025,436.572785443925,USD billions,,,,https://data.worldbank.org/indicator/FI.RES.TOTL.CD?locations=KR,
