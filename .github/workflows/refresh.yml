@@ -1,7 +1,7 @@
 name: Refresh official data
 on:
   schedule:
-    - cron: '17 12 * * *' # Daily at 12:17 UTC; publication lags remain source-specific
+    - cron: '17 12 * * *' # Daily, 12:17 UTC
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,7 +15,7 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
       - run: pip install -r requirements.txt
-      - name: Fetch and validate all six official series
+      - name: Fetch and validate five World Bank series
         run: python data_sources.py --save
       - name: Commit successful snapshot
         run: |
@@ -23,6 +23,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/snapshot.json data/verification.csv
           if ! git diff --cached --quiet; then
-            git commit -m "Update verified official series snapshot"
+            git commit -m "Update World Bank data snapshot"
             git push
           fi
