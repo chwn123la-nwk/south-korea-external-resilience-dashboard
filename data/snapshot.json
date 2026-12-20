@@ -1,5 +1,5 @@
 {
-  "last_successful_refresh_utc": "2026-12-16T21:12:02+00:00",
+  "last_successful_refresh_utc": "2026-12-20T17:23:11+00:00",
   "series": {
     "fx": {
       "title": "Official exchange rate",
@@ -213,27 +213,27 @@
         },
         {
           "date": "2021",
-          "value": 4.61296795454287
+          "value": 4.6965253017234
         },
         {
           "date": "2022",
-          "value": 2.72756456708991
+          "value": 2.90863775204883
         },
         {
           "date": "2023",
-          "value": 1.58301467403629
+          "value": 1.48249535288623
         },
         {
           "date": "2024",
-          "value": 2.00361101838986
+          "value": 2.19314603044359
         },
         {
           "date": "2025",
-          "value": 1.00701840291242
+          "value": 1.13903989041719
         }
       ],
       "latest_observation_date": "2025",
-      "latest_value": 1.00701840291242
+      "latest_value": 1.13903989041719
     },
     "cpi": {
       "title": "CPI inflation",
@@ -447,27 +447,27 @@
         },
         {
           "date": "2021",
-          "value": 4.31851487245382
+          "value": 4.31500563715196
         },
         {
           "date": "2022",
-          "value": 1.29147917850335
+          "value": 1.28904534964656
         },
         {
           "date": "2023",
-          "value": 1.76334472698699
+          "value": 1.76415887954597
         },
         {
           "date": "2024",
-          "value": 5.33081628105267
+          "value": 5.3155427544538
         },
         {
           "date": "2025",
-          "value": 6.57207036660681
+          "value": 6.53933566288349
         }
       ],
       "latest_observation_date": "2025",
-      "latest_value": 6.57207036660681
+      "latest_value": 6.53933566288349
     },
     "reserves": {
       "title": "Total reserves including gold",
